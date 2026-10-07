@@ -105,14 +105,13 @@ app.use((req, res, next) => {
   next();
 });
 
-const BLOCKED_FILES = new Set([
-  'config.json', 'content.json', '.env', '.env.example',
-  'reputation-checklist.md', 'llms-full.txt', 'sessions.json',
-]);
+const { istGesperrt } = require('./sperre');
 
+// Sicherungs- und Arbeitskopien sowie interne Dateien nie ausliefern. Die Pruefung
+// laeuft auf dem dekodierten Pfad (siehe editor/sperre.js): Express liefert in req.path
+// die rohe Form, express.static dekodiert selbst ("/conf%69g.json" war config.json).
 app.use((req, res, next) => {
-  const base = path.basename(req.path).toLowerCase();
-  if (BLOCKED_FILES.has(base)) {
+  if (istGesperrt(req.path)) {
     return res.status(404).send('Not found');
   }
   next();
@@ -1007,6 +1006,8 @@ app.delete('/api/blog-delete', isAuthenticated, checkOrigin, (req, res) => {
   }
 });
 
-app.use(express.static(CLIENT_DIR));
+// Punktdateien ausdruecklich ignorieren (404), auch wenn sich der Standard von express.static
+// einmal aendert. Alles andere Gesperrte faengt editor/sperre.js weiter oben ab.
+app.use(express.static(CLIENT_DIR, { dotfiles: 'ignore' }));
 
 app.listen(PORT, () => console.log(`Studio Editor läuft auf Port ${PORT}`));

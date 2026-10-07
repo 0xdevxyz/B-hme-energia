@@ -6,6 +6,7 @@
     "studio": "./cli/studio.js"
   },
   "scripts": {
+    "test": "node test/sperre.test.js && node test/sperre-http.test.js",
     "start": "node editor/server.js",
     "dev": "nodemon editor/server.js"
   },
